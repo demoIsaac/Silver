@@ -1,0 +1,300 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'preciousoghene2002@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTags(tags) {
+      return tags is list &&
+        tags.size() <= 10 &&
+        (tags.size() == 0 || (tags[0] is string && tags[0].size() >= 1 && tags[0].size() <= 40));
+    }
+
+    function isValidPost(data) {
+      return data.keys().hasAll([
+        'title', 'slug', 'excerpt', 'content', 'featuredImage',
+        'category', 'tags', 'author', 'authorRole', 'status',
+        'featured', 'metaTitle', 'metaDescription', 'publishedAt',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'slug', 'excerpt', 'content', 'featuredImage',
+        'category', 'tags', 'author', 'authorRole', 'status',
+        'featured', 'metaTitle', 'metaDescription', 'publishedAt',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+      data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 160 &&
+      data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$') &&
+      data.excerpt is string && data.excerpt.size() >= 1 && data.excerpt.size() <= 600 &&
+      data.content is string && data.content.size() >= 1 && data.content.size() <= 60000 &&
+      data.featuredImage is string && data.featuredImage.size() <= 2000 &&
+      data.category in [
+        'Preventive Health',
+        'Nutrition',
+        'Early Detection',
+        'Community Stories',
+        'Events & Outreach'
+      ] &&
+      isValidTags(data.tags) &&
+      data.author is string && data.author.size() >= 1 && data.author.size() <= 120 &&
+      data.authorRole is string && data.authorRole.size() <= 120 &&
+      data.status in ['draft', 'published', 'scheduled'] &&
+      data.featured is bool &&
+      data.metaTitle is string && data.metaTitle.size() <= 160 &&
+      data.metaDescription is string && data.metaDescription.size() <= 320 &&
+      data.publishedAt is string && data.publishedAt.size() <= 64 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+        'imageUrl', 'thumbnailUrl', 'caption', 'category', 'location',
+        'eventDate', 'featured', 'sortOrder', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'imageUrl', 'thumbnailUrl', 'caption', 'category', 'location',
+        'eventDate', 'featured', 'sortOrder', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 2000 &&
+      data.thumbnailUrl is string && data.thumbnailUrl.size() >= 1 && data.thumbnailUrl.size() <= 2000 &&
+      data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 300 &&
+      data.category in [
+        'Health Screenings',
+        'School & Nutrition Programs',
+        'Community Outreach',
+        'Events & Partnerships'
+      ] &&
+      data.location is string && data.location.size() <= 160 &&
+      data.eventDate is string && data.eventDate.size() <= 40 &&
+      data.featured is bool &&
+      data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100000 &&
+      data.published is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+        'name', 'email', 'phone', 'subject', 'message', 'isRead', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'email', 'phone', 'subject', 'message', 'isRead', 'createdAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+      data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+      data.phone is string && data.phone.size() <= 40 &&
+      data.subject in ['General Enquiry', 'Volunteer', 'Partnership', 'Donation', 'Media'] &&
+      data.message is string && data.message.size() >= 10 && data.message.size() <= 4000 &&
+      data.isRead is bool &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+        'phone', 'whatsappNumber', 'email', 'website', 'address', 'workingHours',
+        'facebookUrl', 'instagramUrl', 'twitterUrl', 'linkedinUrl',
+        'impactMembersReached', 'impactScreenings', 'impactChildrenReached',
+        'impactPartnersVolunteers', 'logoUrl', 'heroImageUrl', 'aboutImageUrl',
+        'teamPhoto1', 'teamPhoto2', 'teamPhoto3', 'teamPhoto4', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'phone', 'whatsappNumber', 'email', 'website', 'address', 'workingHours',
+        'facebookUrl', 'instagramUrl', 'twitterUrl', 'linkedinUrl',
+        'impactMembersReached', 'impactScreenings', 'impactChildrenReached',
+        'impactPartnersVolunteers', 'logoUrl', 'heroImageUrl', 'aboutImageUrl',
+        'teamPhoto1', 'teamPhoto2', 'teamPhoto3', 'teamPhoto4', 'updatedAt'
+      ]) &&
+      data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40 &&
+      data.whatsappNumber is string && data.whatsappNumber.size() >= 5 && data.whatsappNumber.size() <= 30 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+      data.website is string && data.website.size() >= 5 && data.website.size() <= 160 &&
+      data.address is string && data.address.size() <= 300 &&
+      data.workingHours is string && data.workingHours.size() <= 200 &&
+      data.facebookUrl is string && data.facebookUrl.size() <= 300 &&
+      data.instagramUrl is string && data.instagramUrl.size() <= 300 &&
+      data.twitterUrl is string && data.twitterUrl.size() <= 300 &&
+      data.linkedinUrl is string && data.linkedinUrl.size() <= 300 &&
+      data.impactMembersReached is int && data.impactMembersReached >= 0 && data.impactMembersReached <= 100000000 &&
+      data.impactScreenings is int && data.impactScreenings >= 0 && data.impactScreenings <= 100000000 &&
+      data.impactChildrenReached is int && data.impactChildrenReached >= 0 && data.impactChildrenReached <= 100000000 &&
+      data.impactPartnersVolunteers is int && data.impactPartnersVolunteers >= 0 && data.impactPartnersVolunteers <= 100000000 &&
+      data.logoUrl is string && data.logoUrl.size() <= 2000 &&
+      data.heroImageUrl is string && data.heroImageUrl.size() <= 2000 &&
+      data.aboutImageUrl is string && data.aboutImageUrl.size() <= 2000 &&
+      data.teamPhoto1 is string && data.teamPhoto1.size() <= 2000 &&
+      data.teamPhoto2 is string && data.teamPhoto2.size() <= 2000 &&
+      data.teamPhoto3 is string && data.teamPhoto3.size() <= 2000 &&
+      data.teamPhoto4 is string && data.teamPhoto4.size() <= 2000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriber(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // Blog posts
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isBootstrappedAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(postId) &&
+        isValidPost(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(postId) &&
+        isValidPost(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'excerpt', 'content', 'featuredImage',
+          'category', 'tags', 'author', 'authorRole', 'status',
+          'featured', 'metaTitle', 'metaDescription', 'publishedAt', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(postId) && isAdmin();
+    }
+
+    // Gallery items
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isBootstrappedAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(itemId) &&
+        isValidGalleryItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(itemId) &&
+        isValidGalleryItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'imageUrl', 'thumbnailUrl', 'caption', 'category', 'location',
+          'eventDate', 'featured', 'sortOrder', 'published', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(itemId) && isAdmin();
+    }
+
+    // Contact messages (PII isolated to admin)
+    match /messages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().isRead == false &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isRead']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(messageId) && isAdmin();
+    }
+
+    // Public organization settings
+    match /settings/{settingId} {
+      allow get: if settingId == 'organization';
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        settingId == 'organization' &&
+        isValidSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        settingId == 'organization' &&
+        isValidSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'phone', 'whatsappNumber', 'email', 'website', 'address', 'workingHours',
+          'facebookUrl', 'instagramUrl', 'twitterUrl', 'linkedinUrl',
+          'impactMembersReached', 'impactScreenings', 'impactChildrenReached',
+          'impactPartnersVolunteers', 'logoUrl', 'heroImageUrl', 'aboutImageUrl',
+          'teamPhoto1', 'teamPhoto2', 'teamPhoto3', 'teamPhoto4', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Newsletter subscribers (PII isolated to admin)
+    match /newsletter/{subscriberId} {
+      allow get: if isSignedIn() && isValidId(subscriberId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(subscriberId) &&
+        isValidSubscriber(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(subscriberId) && isAdmin();
+    }
+
+    // Admin registry
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isBootstrappedAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isBootstrappedAdmin() && isValidId(adminUid);
+    }
+  }
+}

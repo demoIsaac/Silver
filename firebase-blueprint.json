@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "Post": {
+      "title": "Post",
+      "description": "A health awareness blog article managed by the organization admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 60000 },
+        "featuredImage": { "type": "string", "maxLength": 2000 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Preventive Health",
+            "Nutrition",
+            "Early Detection",
+            "Community Stories",
+            "Events & Outreach"
+          ]
+        },
+        "tags": { "type": "array", "description": "Up to 10 string tags." },
+        "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorRole": { "type": "string", "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "scheduled"]
+        },
+        "featured": { "type": "boolean" },
+        "metaTitle": { "type": "string", "maxLength": 160 },
+        "metaDescription": { "type": "string", "maxLength": 320 },
+        "publishedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "excerpt",
+        "content",
+        "featuredImage",
+        "category",
+        "tags",
+        "author",
+        "authorRole",
+        "status",
+        "featured",
+        "metaTitle",
+        "metaDescription",
+        "publishedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "An outreach or screening photograph displayed in the gallery.",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "thumbnailUrl": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Health Screenings",
+            "School & Nutrition Programs",
+            "Community Outreach",
+            "Events & Partnerships"
+          ]
+        },
+        "location": { "type": "string", "maxLength": 160 },
+        "eventDate": { "type": "string", "maxLength": 40 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "imageUrl",
+        "thumbnailUrl",
+        "caption",
+        "category",
+        "location",
+        "eventDate",
+        "featured",
+        "sortOrder",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "A public inquiry or volunteer/partner submission from the Contact page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": { "type": "string", "maxLength": 40 },
+        "subject": {
+          "type": "string",
+          "enum": [
+            "General Enquiry",
+            "Volunteer",
+            "Partnership",
+            "Donation",
+            "Media"
+          ]
+        },
+        "message": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "subject",
+        "message",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "OrganizationSettings": {
+      "title": "OrganizationSettings",
+      "description": "Editable public organization details, social links, and homepage impact counters.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "website": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "workingHours": { "type": "string", "maxLength": 200 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "twitterUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "impactMembersReached": { "type": "number" },
+        "impactScreenings": { "type": "number" },
+        "impactChildrenReached": { "type": "number" },
+        "impactPartnersVolunteers": { "type": "number" },
+        "logoUrl": { "type": "string", "maxLength": 2000 },
+        "heroImageUrl": { "type": "string", "maxLength": 2000 },
+        "aboutImageUrl": { "type": "string", "maxLength": 2000 },
+        "teamPhoto1": { "type": "string", "maxLength": 2000 },
+        "teamPhoto2": { "type": "string", "maxLength": 2000 },
+        "teamPhoto3": { "type": "string", "maxLength": 2000 },
+        "teamPhoto4": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "phone",
+        "whatsappNumber",
+        "email",
+        "website",
+        "address",
+        "workingHours",
+        "facebookUrl",
+        "instagramUrl",
+        "twitterUrl",
+        "linkedinUrl",
+        "impactMembersReached",
+        "impactScreenings",
+        "impactChildrenReached",
+        "impactPartnersVolunteers",
+        "logoUrl",
+        "heroImageUrl",
+        "aboutImageUrl",
+        "teamPhoto1",
+        "teamPhoto2",
+        "teamPhoto3",
+        "teamPhoto4",
+        "updatedAt"
+      ]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email subscriber for health insights and outreach updates.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin UID record for role-based access control.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Health insights and stories blog posts."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Outreach, screening, and school program gallery photos."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private contact form submissions readable only by admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/OrganizationSettings" },
+      "description": "Public organization configuration document (organization)."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter signups readable only by admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin accounts."
+    }
+  }
+}

@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-sans: "Open Sans", system-ui, -apple-system, sans-serif;
+  --color-navy: #1F2A5C;
+  --color-navy-dark: #151D42;
+  --color-orange: #E8923A;
+  --color-orange-dark: #CC7620;
+  --color-green: #6DBE45;
+  --color-green-dark: #4E962C;
+  --color-cream: #FFF8F0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #1F2A5C;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #E8923A;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Editorial rich-text prose styling for blog articles */
+.article-prose {
+  color: #334155;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+.article-prose h2 {
+  font-family: var(--font-heading);
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: #1F2A5C;
+  margin-top: 2.25rem;
+  margin-bottom: 0.875rem;
+  line-height: 1.3;
+}
+
+.article-prose h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1F2A5C;
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  line-height: 1.35;
+}
+
+.article-prose p {
+  margin-bottom: 1.25rem;
+}
+
+.article-prose ul,
+.article-prose ol {
+  margin-bottom: 1.35rem;
+  padding-left: 1.5rem;
+}
+
+.article-prose ul {
+  list-style-type: disc;
+}
+
+.article-prose ol {
+  list-style-type: decimal;
+}
+
+.article-prose li {
+  margin-bottom: 0.5rem;
+}
+
+.article-prose a {
+  color: #1F2A5C;
+  text-decoration: underline;
+  text-decoration-color: #E8923A;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.article-prose a:hover {
+  color: #CC7620;
+}
+
+.article-prose blockquote {
+  margin: 2rem 0;
+  padding: 1.5rem 1.75rem;
+  background-color: #FFF8F0;
+  border-top: 1px solid #F1DEC8;
+  border-bottom: 1px solid #F1DEC8;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: #1F2A5C;
+  line-height: 1.65;
+}
+
+.article-prose img {
+  border-radius: 1rem;
+  margin: 1.75rem 0;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.article-prose iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 1rem;
+  margin: 1.75rem 0;
+  border: 0;
+}
