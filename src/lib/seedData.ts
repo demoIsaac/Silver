@@ -5,8 +5,8 @@ export const HERO_IMAGE_URL = '/src/assets/images/hero_community_children_179607
 export const SEED_GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'seed-gallery-1',
-    imageUrl: '/src/assets/images/gallery_health_screening_1796078646445.jpg',
-    thumbnailUrl: '/src/assets/images/gallery_health_screening_1796078646445.jpg',
+    imageUrl: '/assets/aistudio/IMG_0833_63e12ba4.jpg',
+    thumbnailUrl: '/assets/aistudio/IMG_0833_63e12ba4.jpg',
     caption: 'Free blood pressure and early detection screening for market women and elders during our weekend community clinic.',
     category: 'Health Screenings',
     location: 'Ikeja Community Square, Lagos',

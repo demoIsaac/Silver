@@ -9,6 +9,7 @@ import {
   Edit3,
   ExternalLink,
   Eye,
+  EyeOff,
   FileText,
   Image as ImageIcon,
   Inbox,
@@ -24,6 +25,7 @@ import {
   Star,
   Trash2,
   UploadCloud,
+  User as UserIcon,
   X,
 } from 'lucide-react';
 import {
@@ -84,15 +86,18 @@ export function AdminPage() {
     user,
     authReady,
     isAdmin,
+    adminLabel,
+    adminAuthMode,
     posts,
     gallery,
     messages,
     subscribers,
     settings,
     hasSeededInDb,
+    getAdminAuthToken,
+    setupAdminCredentials,
+    loginWithUsername,
     signInWithGoogle,
-    signInWithEmail,
-    requestPasswordReset,
     logout,
     seedDatabaseWithSamples,
     savePost,
@@ -111,12 +116,12 @@ export function AdminPage() {
   });
 
   // Auth screen state
-  const [loginEmail, setLoginEmail] = useState('');
+  const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [authMessage, setAuthMessage] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
-  const [forgotMode, setForgotMode] = useState(false);
 
   // Dashboard navigation state
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
@@ -163,8 +168,7 @@ export function AdminPage() {
   };
 
   const getIdToken = async (): Promise<string | null> => {
-    if (!user) return null;
-    return user.getIdToken();
+    return getAdminAuthToken();
   };
 
   const unreadCount = useMemo(() => messages.filter((m) => !m.isRead).length, [messages]);
@@ -197,7 +201,6 @@ export function AdminPage() {
   // Auth handlers
   const handleGoogleLogin = async () => {
     setAuthError('');
-    setAuthMessage('');
     setAuthLoading(true);
     try {
       await signInWithGoogle();
@@ -208,28 +211,38 @@ export function AdminPage() {
     }
   };
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
+  const handleUsernameAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
-    setAuthMessage('');
+
+    const cleanUser = loginUsername.trim();
+    if (!cleanUser) {
+      setAuthError('Please enter your admin username.');
+      return;
+    }
+
+    if (adminAuthMode === 'setup_required') {
+      if (loginPassword.length < 8) {
+        setAuthError('Password must be at least 8 characters long.');
+        return;
+      }
+      if (loginPassword !== confirmPassword) {
+        setAuthError('Passwords do not match. Please re-enter them.');
+        return;
+      }
+    }
+
     setAuthLoading(true);
     try {
-      if (forgotMode) {
-        await requestPasswordReset(loginEmail);
-        setAuthMessage('Password reset email sent. Please check your inbox.');
-        setForgotMode(false);
+      if (adminAuthMode === 'setup_required') {
+        await setupAdminCredentials(cleanUser, loginPassword);
       } else {
-        await signInWithEmail(loginEmail, loginPassword);
+        await loginWithUsername(cleanUser, loginPassword);
       }
+      setLoginPassword('');
+      setConfirmPassword('');
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Sign-in failed.';
-      if (msg.includes('operation-not-allowed') || msg.includes('invalid-credential')) {
-        setAuthError(
-          'Email/Password sign-in requires enabling Email/Password in Firebase Console or matching credentials. You can also sign in immediately with Google above.'
-        );
-      } else {
-        setAuthError(msg);
-      }
+      setAuthError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
     } finally {
       setAuthLoading(false);
     }
@@ -602,7 +615,7 @@ export function AdminPage() {
   };
 
   // Loading auth state
-  if (!authReady) {
+  if (!authReady || adminAuthMode === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FFF8F0]">
         <div className="text-center space-y-3">
@@ -614,7 +627,8 @@ export function AdminPage() {
   }
 
   // Unauthenticated or Unauthorized view
-  if (!user || !isAdmin) {
+  if (!isAdmin) {
+    const isFirstRunSetup = adminAuthMode === 'setup_required';
     return (
       <div className="min-h-screen bg-[#FFF8F0] flex flex-col items-center justify-center px-4 py-12">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 border border-[#E8923A]/20 shadow-xs">
@@ -625,122 +639,153 @@ export function AdminPage() {
           </div>
 
           <div className="text-center mb-6">
-            <h1 className="text-2xl font-bold text-[#1F2A5C]">Staff Admin Portal</h1>
+            <h1 className="text-2xl font-bold text-[#1F2A5C]">
+              {isFirstRunSetup ? 'Set Up Staff Admin Login' : 'Staff Admin Portal'}
+            </h1>
             <p className="text-sm text-slate-600 mt-1.5">
-              Sign in with your authorized Silver Health administrator account to manage blog posts,
-              gallery photos, messages, and site settings.
+              {isFirstRunSetup
+                ? 'Create your administrator username and password once to unlock the Silver Health dashboard.'
+                : 'Sign in with your administrator username and password to manage blog posts, gallery photos, messages, and site settings.'}
             </p>
           </div>
 
-          {user && !isAdmin ? (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
-                <p className="font-semibold mb-1">Admin Role Required</p>
-                <p>
-                  You are currently signed in as <strong>{user.email}</strong>, which does not have
-                  administrator permissions for this website.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={logout}
-                className="w-full py-3 px-4 rounded-lg bg-[#1F2A5C] hover:bg-[#151D42] text-white font-semibold text-sm transition-colors cursor-pointer"
-              >
-                Sign Out &amp; Switch Account
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {authError && (
-                <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs leading-relaxed">
-                  {authError}
-                </div>
-              )}
-              {authMessage && (
-                <div role="status" className="p-3.5 rounded-xl bg-[#EEF7E9] border border-[#6DBE45]/40 text-[#2E5E18] text-xs">
-                  {authMessage}
-                </div>
-              )}
-
-              <button
-                type="button"
-                disabled={authLoading}
-                onClick={handleGoogleLogin}
-                className="w-full py-3 px-4 rounded-lg bg-[#1F2A5C] hover:bg-[#151D42] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
-              >
-                <Lock className="w-4 h-4 text-[#E8923A]" />
-                {authLoading ? 'Signing in...' : 'Sign in with Google Admin Account'}
-              </button>
-
-              <div className="relative flex items-center py-1">
-                <div className="flex-grow border-t border-slate-200" />
-                <span className="shrink-0 mx-3 text-xs text-slate-400">or email &amp; password</span>
-                <div className="flex-grow border-t border-slate-200" />
-              </div>
-
-              <form onSubmit={handleEmailLogin} className="space-y-3.5">
-                <div>
-                  <label htmlFor="admin-email" className="block text-xs font-semibold text-[#1F2A5C] mb-1">
-                    Admin Email
-                  </label>
-                  <input
-                    id="admin-email"
-                    type="email"
-                    required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="admin@silverhealthawareness.com"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#1F2A5C] focus:border-[#E8923A] focus:outline-none"
-                  />
-                </div>
-
-                {!forgotMode && (
-                  <div>
-                    <label
-                      htmlFor="admin-password"
-                      className="block text-xs font-semibold text-[#1F2A5C] mb-1"
-                    >
-                      Password
-                    </label>
-                    <input
-                      id="admin-password"
-                      type="password"
-                      required
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#1F2A5C] focus:border-[#E8923A] focus:outline-none"
-                    />
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full py-2.5 px-4 rounded-lg bg-[#E8923A] hover:bg-[#CC7620] disabled:opacity-60 text-white font-semibold text-sm transition-colors cursor-pointer"
-                >
-                  {forgotMode ? 'Send Password Reset Link' : 'Sign In'}
-                </button>
-              </form>
-
-              <div className="flex items-center justify-between text-xs pt-1">
+          <div className="space-y-5">
+            {user && !isAdmin && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed flex items-center justify-between gap-3">
+                <span>
+                  Signed in Google account (<strong>{user.email}</strong>) is not an admin. Sign in
+                  with your admin username below.
+                </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setForgotMode((f) => !f);
-                    setAuthError('');
-                    setAuthMessage('');
-                  }}
-                  className="text-[#1F2A5C] hover:text-[#E8923A] font-semibold cursor-pointer"
+                  onClick={logout}
+                  className="shrink-0 font-semibold underline cursor-pointer"
                 >
-                  {forgotMode ? 'Back to Sign In' : 'Forgot password?'}
+                  Sign out
                 </button>
-                <Link to="/" className="text-slate-500 hover:text-[#1F2A5C]">
-                  Return to Website
-                </Link>
               </div>
+            )}
+
+            {authError && (
+              <div
+                role="alert"
+                className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs leading-relaxed"
+              >
+                {authError}
+              </div>
+            )}
+
+            <form onSubmit={handleUsernameAuth} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-username"
+                  className="block text-xs font-semibold text-[#1F2A5C] mb-1"
+                >
+                  Username
+                </label>
+                <div className="relative">
+                  <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="admin-username"
+                    type="text"
+                    required
+                    autoComplete="username"
+                    value={loginUsername}
+                    onChange={(e) => setLoginUsername(e.target.value)}
+                    placeholder="silverhealth"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#1F2A5C] focus:border-[#E8923A] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-semibold text-[#1F2A5C] mb-1"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete={isFirstRunSetup ? 'new-password' : 'current-password'}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-slate-300 text-sm text-[#1F2A5C] focus:border-[#E8923A] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1F2A5C] cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {isFirstRunSetup && (
+                <div>
+                  <label
+                    htmlFor="admin-password-confirm"
+                    className="block text-xs font-semibold text-[#1F2A5C] mb-1"
+                  >
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="admin-password-confirm"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your password"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#1F2A5C] focus:border-[#E8923A] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-3 px-4 rounded-lg bg-[#E8923A] hover:bg-[#CC7620] disabled:opacity-60 text-white font-semibold text-sm transition-colors cursor-pointer"
+              >
+                {authLoading
+                  ? 'Please wait...'
+                  : isFirstRunSetup
+                  ? 'Save Admin Credentials & Sign In'
+                  : 'Sign In to Dashboard'}
+              </button>
+            </form>
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="shrink-0 mx-3 text-xs text-slate-400">or</span>
+              <div className="flex-grow border-t border-slate-200" />
             </div>
-          )}
+
+            <button
+              type="button"
+              disabled={authLoading}
+              onClick={handleGoogleLogin}
+              className="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-[#1F2A5C] font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              Sign in with Google Admin Account
+            </button>
+
+            <div className="text-center pt-1">
+              <Link to="/" className="text-xs text-slate-500 hover:text-[#1F2A5C]">
+                Return to Website
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -812,7 +857,7 @@ export function AdminPage() {
 
         <div className="p-4 border-t border-white/10 space-y-2 text-xs">
           <div className="px-3 py-2 rounded-lg bg-white/5 text-white/80 truncate">
-            {user.email}
+            {adminLabel}
           </div>
           <Link
             to="/"

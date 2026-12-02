@@ -6,9 +6,9 @@ Welcome! This short guide explains how staff members can run the admin dashboard
 
 1. Open your website in any browser and add **`/admin`** to the end of the web address (for example, `https://www.silverhealthawareness.com/admin` or `<your-app-url>/admin`).
    *(The admin link is hidden from public menus to keep the website clean and secure.)*
-2. Click **Sign in with Google Admin Account** using the authorized administrator email (`preciousoghene2002@gmail.com`).
-   - *Optional Email/Password Login*: To also allow staff to sign in with email and password, enable **Email/Password** in Firebase Console → Authentication → Sign-in method, create their account, and add their User UID inside the `/admins/{uid}` Firestore collection.
-3. On your first visit, if you see the **"Initialize Database Content"** banner on the Overview page, click it once so the starter blog posts, gallery photos, and settings are saved to Firestore and ready for editing.
+2. **First-time setup**: On your very first visit (before `ADMIN_USERNAME` and `ADMIN_PASSWORD` environment secrets are set), enter your chosen **Username** and **Password** (at least 8 characters) and click **Save Admin Credentials & Sign In**. This locks setup and signs you straight into the dashboard.
+3. **Every visit after setup**: Enter your **Username** and **Password** and click **Sign In to Dashboard**. *(For production deployments, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in your server's Secrets/Environment Variables, which always take priority. Google Admin Sign-In also remains available as an optional sign-in method.)*
+4. On your first login, if you see the **"Initialize Database Content"** banner on the Overview page, click it once so the starter blog posts, gallery photos, and settings are saved and ready for editing.
 
 ---
 

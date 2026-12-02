@@ -95,35 +95,19 @@ export interface TeamMember {
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'team-1',
-    name: 'Dr. Amaka Okafor',
+    name: 'Dr. Victoria Ogundeko',
     role: 'Founder & Executive Director',
     bio: 'Public health physician dedicated to preventive education, rural screening campaigns, and equitable primary care across Nigeria.',
-    initials: 'AO',
+    initials: 'VO',
     accentBg: 'bg-[#1F2A5C]',
   },
   {
     id: 'team-2',
-    name: 'Tunde Adeyemi',
+    name: 'Grace Alabi',
     role: 'Director of Community Programs',
     bio: 'Coordinates outreach logistics, school wellness partnerships, and volunteer medical teams in urban and rural communities.',
-    initials: 'TA',
+    initials: 'GA',
     accentBg: 'bg-[#6DBE45]',
-  },
-  {
-    id: 'team-3',
-    name: 'Zainab Bello, RN',
-    role: 'Lead Preventive Screening Nurse',
-    bio: 'Leads blood pressure, blood sugar, and maternal health screening clinics with warm, jargon-free follow-up guidance.',
-    initials: 'ZB',
-    accentBg: 'bg-[#E8923A]',
-  },
-  {
-    id: 'team-4',
-    name: 'Chidi Nwosu',
-    role: 'School Nutrition & Youth Coordinator',
-    bio: 'Designs practical nutrition workshops for parents, teachers, and primary school students using affordable local foods.',
-    initials: 'CN',
-    accentBg: 'bg-[#2B3B7E]',
   },
 ];
 
