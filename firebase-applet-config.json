@@ -1,12 +1,10 @@
 {
-  "projectId": "gen-lang-client-0827557266",
-  "appId": "1:886418745233:web:84b5d85abfae093ac49c30",
-  "apiKey": "AIzaSyByaoXVu5r8dbyrUVsP-nUmugBeMpO2K_Q",
-  "authDomain": "gen-lang-client-0827557266.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-93bc7604-d55c-4dbc-bfa2-15cd59e6b0f6",
-  "storageBucket": "gen-lang-client-0827557266.firebasestorage.app",
-  "messagingSenderId": "886418745233",
-  "measurementId": "",
-  "oAuthClientId": "886418745233-6u0udb7fbllqh7nqmc32dtl41be42dcn.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "projectId": "silverhealth-ce3b3",
+  "appId": "1:864475596782:web:204465ddc26e87dfa2b0ff",
+  "apiKey": "AIzaSyBO-LrCHpY9vybZicQKwyE0dDGTCBuqoso",
+  "authDomain": "silverhealth-ce3b3.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "silverhealth-ce3b3.firebasestorage.app",
+  "messagingSenderId": "864475596782",
+  "measurementId": "G-86PK12H2NQ"
 }
