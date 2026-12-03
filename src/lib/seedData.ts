@@ -18,8 +18,8 @@ export const SEED_GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: 'seed-gallery-2',
-    imageUrl: '/src/assets/images/gallery_school_nutrition_1796078646665.jpg',
-    thumbnailUrl: '/src/assets/images/gallery_school_nutrition_1796078646665.jpg',
+    imageUrl: '/assets/aistudio/IMG_0612_f3f3dcc4.jpg',
+    thumbnailUrl: '/assets/aistudio/IMG_0612_f3f3dcc4.jpg',
     caption: 'Primary school pupils learning how affordable fruits, leafy greens, and local grains build strong, healthy bodies.',
     category: 'School & Nutrition Programs',
     location: 'St. Jude Primary School, Surulere',

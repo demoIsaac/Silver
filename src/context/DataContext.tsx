@@ -366,15 +366,23 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           const d = docSnap.data();
           const rawImageUrl = String(d.imageUrl || '');
           const rawThumbUrl = String(d.thumbnailUrl || d.imageUrl || '');
-          const isStaleSeedGallery1 =
-            docSnap.id === 'seed-gallery-1' &&
-            rawImageUrl === '/src/assets/images/gallery_health_screening_1796078646445.jpg';
+          const staleSeedMap: Record<string, { oldPath: string; newPath: string }> = {
+            'seed-gallery-1': {
+              oldPath: '/src/assets/images/gallery_health_screening_1796078646445.jpg',
+              newPath: '/assets/aistudio/IMG_0833_63e12ba4.jpg',
+            },
+            'seed-gallery-2': {
+              oldPath: '/src/assets/images/gallery_school_nutrition_1796078646665.jpg',
+              newPath: '/assets/aistudio/IMG_0612_f3f3dcc4.jpg',
+            },
+          };
+          const replacement = staleSeedMap[docSnap.id];
+          const replacedUrl =
+            replacement && rawImageUrl === replacement.oldPath ? replacement.newPath : null;
           return {
             id: docSnap.id,
-            imageUrl: isStaleSeedGallery1 ? '/assets/aistudio/IMG_0833_63e12ba4.jpg' : rawImageUrl,
-            thumbnailUrl: isStaleSeedGallery1
-              ? '/assets/aistudio/IMG_0833_63e12ba4.jpg'
-              : rawThumbUrl,
+            imageUrl: replacedUrl || rawImageUrl,
+            thumbnailUrl: replacedUrl || rawThumbUrl,
             caption: String(d.caption || ''),
             category: d.category,
             location: String(d.location || ''),
@@ -534,6 +542,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.status === 404 || !contentType.includes('application/json')) {
+        throw new Error(
+          'Username & password login requires the Node.js server. On static hosting (such as Vercel), please use "Sign in with Google" below.'
+        );
+      }
       const data = (await res.json().catch(() => ({}))) as {
         token?: string;
         username?: string;
@@ -557,6 +571,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.status === 404 || !contentType.includes('application/json')) {
+        throw new Error(
+          'Username & password login requires the Node.js server. On static hosting (such as Vercel), please use "Sign in with Google" below.'
+        );
+      }
       const data = (await res.json().catch(() => ({}))) as {
         token?: string;
         username?: string;
