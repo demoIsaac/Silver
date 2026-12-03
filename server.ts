@@ -32,7 +32,10 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const UPLOADS_DIR = path.resolve(__dirname, 'uploads');
 const DATA_DIR = path.resolve(__dirname, 'data');
-const ADMIN_EMAIL = 'preciousoghene2002@gmail.com';
+const ADMIN_EMAILS = new Set([
+  'preciousoghene2002@gmail.com',
+  'isaactimileyinn@gmail.com',
+]);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const SESSION_SECRET =
@@ -358,7 +361,7 @@ async function verifyAdminFirebaseToken(
     };
     const user = data.users?.[0];
     if (!user?.localId || !user?.email || !user.emailVerified) return null;
-    if (user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return null;
+    if (!ADMIN_EMAILS.has(user.email.toLowerCase())) return null;
     return { uid: user.localId, email: user.email };
   } catch (err) {
     console.error('Firebase token verification error:', err);

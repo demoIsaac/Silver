@@ -25,7 +25,7 @@ import {
 } from '../config/organization';
 import {
   auth,
-  BOOTSTRAPPED_ADMIN_EMAIL,
+  BOOTSTRAPPED_ADMIN_EMAILS,
   db,
   googleAuthProvider,
   handleFirestoreError,
@@ -266,7 +266,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (nextUser && nextUser.emailVerified) {
-        if (nextUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
+        if (
+          nextUser.email &&
+          BOOTSTRAPPED_ADMIN_EMAILS.includes(nextUser.email.toLowerCase())
+        ) {
           setFirebaseIsAdmin(true);
         } else {
           try {
